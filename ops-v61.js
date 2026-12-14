@@ -18,7 +18,7 @@ const gift=panel('opsGifts','運営からのプレゼント');$('home').append(g
 const daily=panel('opsDaily','毎日のミッション');$('missions').prepend(daily);
 const oldDetail=detail;detail=function(c,shop=false){oldDetail(c,shop);let link=$('dialogBody').querySelector('a');if(link)link.dataset.opsWorld=String(c.w)};
 const oldWorlds=renderWorlds;renderWorlds=function(){oldWorlds();$('worlds').querySelectorAll('.world a').forEach((a,i)=>a.dataset.opsWorld=String(i))};
-document.addEventListener('click',e=>{let a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented)return;try{let u=new URL(a.href);if(u.hostname!=='kakuyomu.jp')return;let w=a.dataset.opsWorld;let i=w!==undefined?Number(w):WORLDS.findIndex(v=>v.url===a.href&&u.pathname.startsWith('/works/'));report({type:'novel_click',world:i>=0&&i<11?i:11})}catch{}},true);
+document.addEventListener('click',e=>{let a=e.target.closest?.('a[href]');if(!a||e.defaultPrevented)return;try{let u=new URL(a.href);if(u.hostname!=='kakuyomu.jp')return;let w=a.dataset.opsWorld;let i=w!==undefined?Number(w):WORLDS.findIndex(v=>v.url===a.href&&u.pathname.startsWith('/works/'));report({type:'novel_click',world:u.pathname.startsWith('/works/')&&i>=0&&i<11?i:11})}catch{}},true);
 selectable=function(c){return !c.event};
 const oldRefresh=refresh,oldPull=pull,oldEvent=renderEvent;
 function keyFor(k){return 'ops-event-'+k+'-'+day().slice(0,4)}
