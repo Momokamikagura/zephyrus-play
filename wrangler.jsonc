@@ -10,5 +10,12 @@
       "/index.html",
       "/api/*"
     ]
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "OPS_DB",
+      "database_name": "momokagu-ops",
+      "database_id": "09159f70-5af1-4231-8553-e8ba3694e0e2"
+    }
+  ]
 }
