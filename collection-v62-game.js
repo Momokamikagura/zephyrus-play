@@ -49,3 +49,22 @@ function applySettings(){document.body.classList.toggle('light',state.settings.l
 function initV6(){$('titleOwned').onchange=renderTitles;for(const k of ['sound','light'])$(k).onchange=()=>{state.settings[k]=$(k).checked;save();applySettings()}}
 
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));$('banners').replaceChildren(...['全作品',...WORLDS.map(w=>w.name)].map((name,j)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(j-1);return b}));$('worldFilter').replaceChildren(new Option('全作品','all'),...WORLDS.map((w,i)=>new Option(w.name,i)));$('rarityFilter').replaceChildren(new Option('全レア','all'),...R.map(r=>new Option(r,r)));$('shopRarity').replaceChildren(new Option('全レア','all'),...R.map(r=>new Option(r,r)));$('shopWorld').replaceChildren(new Option('全作品','all'),...WORLDS.map((w,i)=>new Option(w.name,i)));for(const id of ['shopRarity','shopWorld','shopMissing'])$(id).onchange=renderShop;for(const id of ['search','worldFilter','rarityFilter','ownedOnly'])$(id).addEventListener(id==='search'?'input':'change',renderBook);$('one').onclick=()=>pull(1);$('ten').onclick=()=>pull(10);$('revealNext').onclick=nextReveal;$('revealSkip').onclick=finish;$('daily').onclick=()=>{if(busy||(state.daily===day()||state.days[day()]))return;let d=day(),b=bonus(d);state.daily=d;state.days[d]=true;state.coins+=b.coins;for(const [k,v] of Object.entries(b.tickets))state.tickets[k]+=v;save();refresh();notify('ログインボーナス +'+fmt(b.coins)+' C')};$('refill').onclick=()=>{if(busy)return;state.coins+=1000;save();refresh();notify('無料コイン +1,000 C')};$('rates').onclick=()=>openDialog(rateTable());$('dialog').onclick=e=>{if(e.target===$('dialog'))closeDialog()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').hidden)closeDialog()});$('convert').onclick=()=>{let [n,p]=duplicates();if(!n)return;if(!confirm(n+'枚を '+p+' Pに交換しますか？ 各カード1枚は残ります。'))return;for(const c of CARDS)if(state.owned[c.id]>1)state.owned[c.id]=1;state.pieces+=p;save();refresh();notify(p+' Pを獲得')};$('export').onclick=()=>{let b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='momokagu-collection-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};$('import').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let f=$('file').files[0];if(!f)return;if(f.size>1e6)throw Error();let s=normalize(JSON.parse(await f.text()));if(confirm('現在の記録を置き換えますか？')){state=s;save();refresh();notify('読み込みました')}}catch{notify('無効なバックアップです')}$('file').value=''};$('reset').onclick=()=>{if(confirm('全記録を初期化しますか？')){state=fresh();save();$('results').replaceChildren();$('resultInfo').textContent='ガチャを引いてみよう';refresh();notify('初期化しました')}};initV6();choose(-1);save();refresh();document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!busy)refresh()});setInterval(()=>{if(!busy)refresh()},60000);
+
+/* AI-generated item art: optional same-origin WebP manifest. Old IDs and saved data remain unchanged. */
+async function loadV62AiArt(){
+ try{
+  const res=await fetch('/collection-v62-ai-art.json',{cache:'no-cache'});
+  if(!res.ok||!res.headers.get('content-type')?.includes('json'))return;
+  const manifest=await res.json(),changed=new Map();
+  for(const c of CARDS){
+   if(c.no<151||c.no>250)continue;
+   const art=manifest?.[c.id];
+   if(typeof art!=='string'||art.length>512000||!/^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(art))continue;
+   const previous=IMAGE_ASSETS[c.art];changed.set(previous,art);IMAGE_ASSETS[c.art]=art;
+  }
+  for(const img of document.querySelectorAll('img')){
+   const art=changed.get(img.getAttribute('src'));if(art)img.src=art;
+  }
+ }catch{/* Existing vector art remains available if the optional manifest cannot be loaded. */}
+}
+loadV62AiArt();
