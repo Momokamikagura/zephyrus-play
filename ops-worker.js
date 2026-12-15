@@ -13,7 +13,7 @@ export default {async fetch(req,env){
  if(p.startsWith('/api/')){
   if(!env.OPS_DB)return json({enabled:false},503);
   try{
-   if(p==='/api/ops/status'&&req.method==='GET'){await ensureSchema(env.OPS_DB);return json({enabled:true,version:'6.1'});}
+   if(p==='/api/ops/status'&&req.method==='GET'){await ensureSchema(env.OPS_DB);return json({enabled:true,version:'6.2'});}
    if(p==='/api/ops/event'&&req.method==='POST'){
     const x=await body(req);await ensureSchema(env.OPS_DB);let label='',n=1;
     if(x.type==='visit'){label=['x','youtube','kakuyomu','other','direct'].includes(x.source)?x.source:'other'}
@@ -95,8 +95,9 @@ export default {async fetch(req,env){
  }
  const res=await env.ASSETS.fetch(req);
  if((p==='/'||p==='/index.html')&&res.headers.get('content-type')?.includes('text/html')){
-  const patched=new HTMLRewriter().on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.2" defer></script>',{html:true})}}).transform(res);
-  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','6.1.2');headers.delete('content-length');headers.delete('etag');
+  let scriptNo=0;
+  const patched=new HTMLRewriter().on('script',{element(e){if(++scriptNo===2)e.replace('<script src="/collection-v62-game.js?v=6.2.0"></script>',{html:true})}}).on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.2" defer></script>',{html:true})}}).transform(res);
+  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','6.2.0');headers.delete('content-length');headers.delete('etag');
   return new Response(patched.body,{status:patched.status,headers});
  }
  return res;
