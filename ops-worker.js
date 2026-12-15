@@ -96,8 +96,8 @@ export default {async fetch(req,env){
  const res=await env.ASSETS.fetch(req);
  if((p==='/'||p==='/index.html')&&res.headers.get('content-type')?.includes('text/html')){
   let scriptNo=0;
-  const patched=new HTMLRewriter().on('script',{element(e){if(++scriptNo===2)e.replace('<script src="/collection-v62-game.js?v=6.2.0"></script>',{html:true})}}).on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.2" defer></script>',{html:true})}}).transform(res);
-  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','6.2.0');headers.delete('content-length');headers.delete('etag');
+  const patched=new HTMLRewriter().on('script',{element(e){if(++scriptNo===2)e.replace('<script src="/collection-v63-author-art.js?v=6.3.0"></script><script src="/collection-v62-game.js?v=6.3.0"></script>',{html:true})}}).on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.2" defer></script>',{html:true})}}).transform(res);
+  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','6.3.0');headers.delete('content-length');headers.delete('etag');
   return new Response(patched.body,{status:patched.status,headers});
  }
  return res;
