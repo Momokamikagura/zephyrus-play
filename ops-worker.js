@@ -6,6 +6,8 @@ let schemaReady;
 function ensureSchema(db){if(!schemaReady)schemaReady=db.batch([db.prepare('CREATE TABLE IF NOT EXISTS gifts(id TEXT PRIMARY KEY,name TEXT NOT NULL,coins INTEGER NOT NULL,start_day TEXT NOT NULL,end_day TEXT NOT NULL)'),db.prepare('CREATE TABLE IF NOT EXISTS metrics(day TEXT NOT NULL,kind TEXT NOT NULL,label TEXT NOT NULL,n INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,kind,label))')]).catch(e=>{schemaReady=undefined;throw e});return schemaReady}
 function same(req){return req.headers.get('Origin')===new URL(req.url).origin}
 async function body(req){if(!same(req)||!req.headers.get('Content-Type')?.startsWith('application/json'))throw Error('request');const s=await req.text();if(s.length>2048)throw Error('size');return JSON.parse(s)}
+async function ensureMissions(db){await db.prepare("CREATE TABLE IF NOT EXISTS mgos_missions(id TEXT PRIMARY KEY,name TEXT NOT NULL,kind TEXT NOT NULL,mode TEXT NOT NULL,target INTEGER NOT NULL,coins INTEGER NOT NULL,start_day TEXT NOT NULL,end_day TEXT NOT NULL,active INTEGER NOT NULL DEFAULT 1)").run()}
+const validMissionDay=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s;
 export default {async fetch(req,env){
  const url=new URL(req.url),p=url.pathname;
  if(p.startsWith('/api/')){
@@ -65,13 +67,36 @@ export default {async fetch(req,env){
     ]);
     return json({ok:true});
    }
+
+   if(p==='/api/ops/missions'&&req.method==='GET'){
+    await ensureMissions(env.OPS_DB);
+    const r=await env.OPS_DB.prepare("SELECT id,name,kind,mode,target,coins,start_day,end_day FROM mgos_missions WHERE active=1 AND start_day<=? AND end_day>=? ORDER BY start_day,id LIMIT 100").bind(date(),date()).all();
+    return json({missions:r.results});
+   }
+   if(p==='/api/ops/admin/missions'){
+    if(!admin(req,env))return json({error:'unauthorized'},401);
+    await ensureMissions(env.OPS_DB);
+    if(req.method==='GET'){
+     const r=await env.OPS_DB.prepare("SELECT * FROM mgos_missions ORDER BY start_day DESC,id LIMIT 200").all();return json({missions:r.results});
+    }
+    if(req.method==='POST'){
+     const m=await body(req);
+     if(m.action==='stop'){
+      if(typeof m.id!=='string'||!(/^[a-f0-9-]{36}$/i.test(m.id)))return json({error:'invalid id'},400);
+      await env.OPS_DB.prepare("UPDATE mgos_missions SET active=0 WHERE id=?").bind(m.id).run();return json({ok:true});
+     }
+     if(typeof m.name!=='string'||!m.name.trim()||m.name.length>100||!['login','draw'].includes(m.kind)||!['daily','period'].includes(m.mode)||!Number.isSafeInteger(m.target)||m.target<1||m.target>30||(m.mode==='daily'&&m.target!==1)||!Number.isSafeInteger(m.coins)||m.coins<1||m.coins>10000||!validMissionDay(m.start)||!validMissionDay(m.end)||m.start>m.end||(Date.parse(m.end)-Date.parse(m.start))/86400000+1<m.target)return json({error:'invalid mission'},400);
+     const id=crypto.randomUUID();
+     await env.OPS_DB.prepare("INSERT INTO mgos_missions(id,name,kind,mode,target,coins,start_day,end_day) VALUES(?,?,?,?,?,?,?,?)").bind(id,m.name.trim(),m.kind,m.mode,m.target,m.coins,m.start,m.end).run();return json({ok:true,id},201);
+    }
+   }
    return json({error:'not found'},404);
   }catch{return json({error:'request failed'},400)}
  }
  const res=await env.ASSETS.fetch(req);
  if((p==='/'||p==='/index.html')&&res.headers.get('content-type')?.includes('text/html')){
-  const patched=new HTMLRewriter().on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.1" defer></script>',{html:true})}}).transform(res);
-  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','6.1.1');headers.delete('content-length');headers.delete('etag');
+  const patched=new HTMLRewriter().on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.2" defer></script>',{html:true})}}).transform(res);
+  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','6.1.2');headers.delete('content-length');headers.delete('etag');
   return new Response(patched.body,{status:patched.status,headers});
  }
  return res;
