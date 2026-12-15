@@ -35,6 +35,36 @@ export default {async fetch(req,env){
     if(typeof g.name!=='string'||g.name.trim().length<1||g.name.length>100||!Number.isSafeInteger(g.coins)||g.coins<1||g.coins>100000||!validDate(g.start)||!validDate(g.end)||g.start>g.end)return json({error:'invalid gift'},400);
     const id=crypto.randomUUID();await env.OPS_DB.prepare('INSERT INTO gifts(id,name,coins,start_day,end_day) VALUES(?,?,?,?,?)').bind(id,g.name,g.coins,g.start,g.end).run();return json({ok:true,id},201);
    }
+
+   if(p==='/api/ops/admin/overview'&&req.method==='GET'){
+    if(!admin(req,env))return json({error:'unauthorized'},401);
+    await ensureSchema(env.OPS_DB);
+    await env.OPS_DB.batch([
+     env.OPS_DB.prepare("CREATE TABLE IF NOT EXISTS mgos_content(game TEXT NOT NULL,kind TEXT NOT NULL,content TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(game,kind))"),
+     env.OPS_DB.prepare("CREATE TABLE IF NOT EXISTS mgos_audit(id TEXT PRIMARY KEY,action TEXT NOT NULL,created_at TEXT NOT NULL)")
+    ]);
+    const [g,c,a]=await env.OPS_DB.batch([
+     env.OPS_DB.prepare("SELECT id,name,coins,start_day,end_day FROM gifts ORDER BY start_day DESC LIMIT 100"),
+     env.OPS_DB.prepare("SELECT game,kind,content,updated_at FROM mgos_content ORDER BY game,kind"),
+     env.OPS_DB.prepare("SELECT action,created_at FROM mgos_audit ORDER BY created_at DESC LIMIT 50")
+    ]);
+    return json({gifts:g.results,content:c.results,audit:a.results});
+   }
+   if(p==='/api/ops/admin/content'&&req.method==='POST'){
+    if(!admin(req,env))return json({error:'unauthorized'},401);
+    const v=await body(req);
+    if(!['gacha','politics','all'].includes(v.game)||!['notice','faq'].includes(v.kind)||typeof v.content!=='string'||v.content.length>1200)return json({error:'invalid content'},400);
+    await env.OPS_DB.batch([
+     env.OPS_DB.prepare("CREATE TABLE IF NOT EXISTS mgos_content(game TEXT NOT NULL,kind TEXT NOT NULL,content TEXT NOT NULL,updated_at TEXT NOT NULL,PRIMARY KEY(game,kind))"),
+     env.OPS_DB.prepare("CREATE TABLE IF NOT EXISTS mgos_audit(id TEXT PRIMARY KEY,action TEXT NOT NULL,created_at TEXT NOT NULL)")
+    ]);
+    const now=new Date().toISOString();
+    await env.OPS_DB.batch([
+     env.OPS_DB.prepare("INSERT INTO mgos_content(game,kind,content,updated_at) VALUES(?,?,?,?) ON CONFLICT(game,kind) DO UPDATE SET content=excluded.content,updated_at=excluded.updated_at").bind(v.game,v.kind,v.content,now),
+     env.OPS_DB.prepare("INSERT INTO mgos_audit(id,action,created_at) VALUES(?,?,?)").bind(crypto.randomUUID(),'content:'+v.game+':'+v.kind,now)
+    ]);
+    return json({ok:true});
+   }
    return json({error:'not found'},404);
   }catch{return json({error:'request failed'},400)}
  }
