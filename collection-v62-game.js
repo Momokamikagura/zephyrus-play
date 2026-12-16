@@ -128,7 +128,7 @@ function v67ShowCard(){
 }
 function finish(){
  if(!busy||v67Stage==='summary'||v67Stage==='closed')return;
- clearTimeout(v67Timer);v67Token++;v67Stage='summary';v67Single.hidden=true;v67Summary.hidden=false;v67Skip.hidden=true;
+ clearTimeout(v67Timer);v67Token++;v67Stage='summary';v67Single.hidden=true;v67Summary.hidden=false;v67Skip.hidden=true;v67Progress(pending.length);
  const first=pending.filter(x=>x.isNew),counts=rarityDescending.map(r=>{const n=pending.filter(x=>x.c.r===r).length;return n&&rank(r)>=rank('SSR')?r+' ×'+n:''}).filter(Boolean),rewards=first.reduce((a,x)=>[a[0]+rarityConfig[x.c.r].coins,a[1]+rarityConfig[x.c.r].pieces],[0,0]);
  const info=[pending.length+'枚 · NEW '+first.length,counts.join(' / '),rewards[0]||rewards[1]?'初回獲得報酬 +'+fmt(rewards[0])+' C / +'+fmt(rewards[1])+' P':''].filter(Boolean).join(' ｜ ');
  $('v67Total').textContent=info;$('resultInfo').textContent=info;$('v67Grid').dataset.count=String(pending.length);
