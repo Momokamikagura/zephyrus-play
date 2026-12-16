@@ -92,6 +92,54 @@ const v65Style=document.createElement('style');v65Style.textContent=
 '@keyframes v65-spin{to{rotate:360deg}}@keyframes v65-drift{from{transform:translate(0,12px) rotate(0);opacity:.15}to{transform:translate(18px,-45px) rotate(140deg);opacity:.75}}@keyframes v65-open{from{opacity:.25;transform:perspective(900px) rotateY(-78deg) scale(.9)}to{opacity:1;transform:none}}'+
 '@media(max-height:560px){#reveal.v65{justify-content:flex-start;gap:5px}#reveal.v65 #revealCard{width:min(58vw,200px,30vh)}#reveal.v65 .v65-rank{font-size:28px}}@media(prefers-reduced-motion:reduce){#reveal.v65 *,#reveal.v65:before,#reveal.v65 *:before,#reveal.v65 *:after{animation:none!important;transition:none!important}}';
 document.head.append(v65Style);
+// Ver.6.6: full-screen dedicated cinematic reveal; inventory cards are unchanged.
+const v66Style=document.createElement('style');
+v66Style.textContent=`
+#reveal.v65{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;align-items:center;justify-items:center;align-content:stretch;gap:5px;background:radial-gradient(ellipse at 50% 45%,var(--fxbg),#0c1833 55%,#060d20 100%);touch-action:manipulation}
+#reveal.v65[hidden]{display:none!important}
+#reveal.v65 .v65-rank{grid-row:1;font:italic 1000 clamp(34px,7.4dvh,66px)/1 system-ui,sans-serif;letter-spacing:.025em;-webkit-text-stroke:1px #0a142e;paint-order:stroke fill;text-shadow:0 3px 0 #060d20,0 0 20px var(--fx)}
+#reveal.v65 .v65-tag{display:none}
+#reveal.v65 #revealCard{grid-row:2;align-self:center;justify-self:center;width:min(78vw,420px,calc((100dvh - 168px)*.68));max-height:100%;aspect-ratio: .69;margin:0;position:relative;display:grid;place-items:center;cursor:pointer}
+#reveal.v65 #revealCard.backcard{height:auto;box-sizing:border-box;font-size:clamp(50px,12vw,96px);color:var(--fx)}
+#reveal.v65 #revealTitle{grid-row:3;max-width:94vw;font-size:clamp(16px,4.7vw,26px);font-weight:900;line-height:1.16;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#reveal.v65 .v65-effect{display:none}
+#reveal.v65 #revealLabel{grid-row:4;font-size:clamp(12px,3.6vw,17px);line-height:1;letter-spacing:.08em}
+#reveal.v65 .v65-progress{grid-row:5;width:min(82vw,420px);gap:4px}
+#reveal.v65 .reveal-controls{grid-row:6;gap:5px;flex-wrap:nowrap}
+#reveal.v65 .reveal-controls button{min-height:34px;padding:5px 9px;margin:0;font-size:11px;white-space:nowrap}
+#reveal.v65 .v65-ring{top:45%;width:min(118vw,650px);border:2px solid var(--fx);opacity:.48;box-shadow:0 0 35px var(--fx),inset 0 0 35px var(--fx)}
+#reveal.v65 .v65-ring:before{inset:5%;border:2px dashed var(--fx)}
+#reveal.v65 .v65-ring:after{inset:14%;border:5px double var(--fx)}
+#reveal.v65 .particles i{opacity:.8;filter:drop-shadow(0 0 4px var(--fx))}
+.v66-face{position:relative;box-sizing:border-box;width:100%;height:100%;aspect-ratio:.69;overflow:hidden;isolation:isolate;border:4px solid transparent;border-radius:13px;background:linear-gradient(#09172c,#09172c) padding-box,linear-gradient(135deg,#fff,var(--fx) 22%,#263d79 40%,#fff 55%,var(--fx) 75%,#fff) border-box;box-shadow:0 0 9px #fff,0 0 25px var(--fx),0 12px 32px #0009;animation:v65-open var(--fxms) cubic-bezier(.16,.8,.24,1) both}
+.v66-face:before{content:"";position:absolute;inset:4px;border:1px solid var(--fx);border-radius:8px;pointer-events:none;z-index:3;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.v66-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;z-index:0}
+.v66-face:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07152e 0%,#0a1c38ee 15%,#0a1c3850 28%,transparent 47%);pointer-events:none;z-index:1}
+.v66-corner{position:absolute;top:8px;left:10px;z-index:4;font:italic 1000 clamp(23px,6vw,38px)/1 system-ui,sans-serif;color:var(--fx);text-shadow:1px 2px #07152e,0 0 10px #fff}
+.v66-new{position:absolute;top:12px;right:9px;z-index:4;background:#fff1ae;color:#6c3e0b;font-weight:900;font-size:12px;padding:3px 7px;border-radius:4px}
+.v66-caption{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:12px 10px 9px;text-align:center;border-top:2px solid var(--fx);background:linear-gradient(155deg,#152f57aa,#07142e 70%);display:grid;gap:3px;box-shadow:0 -3px 12px #09182b70}
+.v66-caption b{font-size:clamp(15px,4.4vw,24px);line-height:1.15;color:white;overflow-wrap:anywhere;text-shadow:0 2px 3px #000}
+.v66-caption small{font-size:10px;font-weight:800;color:var(--fx);letter-spacing:.07em}
+#reveal.v65[data-r=UR] .v66-face,#reveal.v65[data-r=LR] .v66-face,#reveal.v65[data-r=SEC] .v66-face{background:linear-gradient(#09172c,#09172c) padding-box,conic-gradient(#ffdb8c,#ff8edb,#a0a8ff,#77fff0,#ffdb8c) border-box;box-shadow:0 0 12px #fff,0 0 45px var(--fx)}
+#reveal.v65[data-r=SEC] .v66-face:before{box-shadow:inset 0 0 15px #fff8}
+@media(max-height:450px){#reveal.v65{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:repeat(5,auto);gap:3px;align-content:center}#reveal.v65 #revealCard{grid-column:1;grid-row:1/6;width:min(45vw,calc((100dvh - 24px)*.69))}#reveal.v65 .v65-rank,#reveal.v65 #revealTitle,#reveal.v65 #revealLabel,#reveal.v65 .v65-progress,#reveal.v65 .reveal-controls{grid-column:2}#reveal.v65 #revealTitle{grid-row:2}#reveal.v65 #revealLabel{grid-row:3}#reveal.v65 .v65-progress{grid-row:4;width:90%}#reveal.v65 .reveal-controls{grid-row:5;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.v66-face{animation:none!important}}
+`;
+document.head.append(v66Style);
+function v66Face(c,isNew){
+ const el=document.createElement('div');el.className='v66-face';el.setAttribute('role','img');el.setAttribute('aria-label',c.r+' '+c.name);
+ const img=document.createElement('img');img.src=IMAGE_ASSETS[c.art];img.alt='';img.decoding='async';
+ const corner=document.createElement('span');corner.className='v66-corner';corner.textContent=c.r;
+ const caption=document.createElement('div');caption.className='v66-caption';
+ const world=document.createElement('small');world.textContent=WORLDS[c.w]?.name||'ももかぐ文庫';
+ const name=document.createElement('b');name.textContent=c.name;
+ const num=document.createElement('small');num.textContent='MC · '+String(c.no).padStart(3,'0')+' / '+c.r;
+ caption.append(world,name,num);el.append(img,corner,caption);
+ if(isNew){const badge=document.createElement('span');badge.className='v66-new';badge.textContent='NEW';el.append(badge)}
+ return el;
+}
+v65Root.addEventListener('click',e=>{if(e.target.closest('button')||v65Card.contains(e.target))return;if(busy&&!v65Opening)nextReveal()});
+
 function v65Visual(c,preview=false,last=false){
  const fx=v65Fx[c.r]||v65Fx.C;setReveal(c);v65Root.classList.add('v65');v65Root.classList.toggle('v65-last',last);
  v65Root.style.setProperty('--fx',fx[0]);v65Root.style.setProperty('--fxbg',fx[1]);v65Root.style.setProperty('--fxms',(v65Fast||v65Reduced()?80:Math.min(750,fx[2]+200))+'ms');
@@ -107,21 +155,24 @@ function startV65Reveal(best,n){
  v65Visual(best,true);v65Root.hidden=false;v65Card.className='backcard';v65Card.textContent='✦';
  $('revealTitle').textContent=n===10?'10連召喚':'カード召喚';v65Effect.textContent='タップしてカードを開く';v65UpdateProgress();
  v65Next.disabled=false;v65Next.textContent='カードを開く';v65Skip.textContent='一括表示';v65Next.focus();
+ v65Timer=setTimeout(nextReveal,v65Fast?100:500);
 }
 function nextReveal(){
  if(!busy||v65Opening)return;
+ clearTimeout(v65Timer);
  if(revealIndex+1>=pending.length){finish();return}
  revealIndex++;const index=revealIndex,x=pending[index],last=pending.length===10&&index===9,fx=v65Fx[x.c.r]||v65Fx.C,seq=++v65Sequence;
  v65Opening=true;v65Next.disabled=true;v65Card.className='backcard';v65Card.textContent='✦';
  v65Visual(x.c,true,last);v65Tag.textContent=last?'10枠目 · 確定枠':'カードを開封中';$('revealTitle').textContent='召喚中…';v65Effect.textContent='';
  const show=()=>{
   if(!busy||seq!==v65Sequence)return;
-  const c=x.c,b=card(c,{new:x.isNew});b.tabIndex=-1;b.onclick=null;
+  const c=x.c,b=v66Face(c,x.isNew);
   v65Visual(c,false,last);v65Card.className='';v65Card.replaceChildren(b);v65Shown=index;
   $('revealTitle').textContent=c.name;
   v65Tag.textContent=[fx[4],x.isNew?'NEW':null,c.event?'限定':null,last?'10枠目':null].filter(Boolean).join(' · ');
   const reward=rarityConfig[c.r];v65Effect.textContent=[c.designEffect||'',x.isNew&&(reward.coins||reward.pieces)?effectText(c):x.isNew?'図鑑に新規登録':'所持済みカード'].filter(Boolean).join(' ｜ ');
   v65UpdateProgress();playSound(Math.max(0,rank(c.r)-2));v65Opening=false;v65Next.disabled=false;v65Next.textContent=index+1===pending.length?'結果を見る':'次のカード';
+  v65Timer=setTimeout(nextReveal,v65Fast?450:rank(c.r)>=rank('SSR')?2700:1850);
  };
  const wait=v65Fast||v65Reduced()?0:fx[2]+(last?120:0);if(wait)v65Timer=setTimeout(show,wait);else show();
 }
