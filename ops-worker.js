@@ -1,3 +1,6 @@
+import collectionExpansions from './collection-expansions.js';
+// Keep the original 500-card page usable even if future manifest data cannot be serialized.
+const expansionJSON=(()=>{try{return JSON.stringify(Array.isArray(collectionExpansions)?collectionExpansions:[]).replace(/</g,'\\u003c')}catch{return '[]'}})();
 const names=['神様の水槽','終末世界の歩き方','人類滅亡AI','後宮薬師の製薬帝国','ももかぐ','ダンジョンコア','南雲ダンジョン','1918年、バイエルン独立。','不倫・修羅場','テンプリオン','東京鬼ごっこ','作者ページ（作品未特定）'];
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const date=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -96,8 +99,8 @@ export default {async fetch(req,env){
  const res=await env.ASSETS.fetch(req);
  if((p==='/'||p==='/index.html')&&res.headers.get('content-type')?.includes('text/html')){
   let scriptNo=0;
-  const patched=new HTMLRewriter().on('script',{element(e){if(++scriptNo===2)e.replace('<script src="/collection-v63-author-art.js?v=6.3.0"></script><script src="/collection-v70-catalog.js?v=7.0.0"></script><script src="/collection-v70-art.js?v=7.0.0"></script><script src="/collection-v62-game.js?v=7.0.1"></script>',{html:true})}}).on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.3" defer></script>',{html:true})}}).transform(res);
-  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','7.0.1');headers.delete('content-length');headers.delete('etag');
+  const patched=new HTMLRewriter().on('script',{element(e){if(++scriptNo===2)e.replace('<script src="/collection-v63-author-art.js?v=6.3.0"></script><script src="/collection-v70-catalog.js?v=7.0.0"></script><script src="/collection-v70-art.js?v=7.0.0"></script><script>globalThis.MOMOKAGU_EXPANSION_PACKS='+expansionJSON+';</script><script src="/collection-v62-game.js?v=7.1.0"></script>',{html:true})}}).on('body',{element(e){e.append('<script src="/ops-v61.js?v=6.1.3" defer></script>',{html:true})}}).transform(res);
+  const headers=new Headers(patched.headers);headers.set('Cache-Control','no-cache, must-revalidate');headers.set('X-Game-Version','7.1.0');headers.delete('content-length');headers.delete('etag');
   return new Response(patched.body,{status:patched.status,headers});
  }
  return res;
