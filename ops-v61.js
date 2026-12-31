@@ -1,6 +1,6 @@
 'use strict';
 (function(){
-if(typeof CARDS==='undefined'||typeof state==='undefined'||document.getElementById('opsGifts'))return;
+if(typeof CARDS==='undefined'||typeof state==='undefined'||document.getElementById('opsGifts')||(typeof v70Preview!=='undefined'&&v70Preview))return;
 const el=(tag,t)=>{let e=document.createElement(tag);if(t!=null)e.textContent=t;return e};
 const btn=(t,f)=>{let b=el('button',t);b.type='button';b.onclick=f;return b};
 const panel=(id,title)=>{let d=el('div');d.id=id;d.className='panel';d.append(el('h2',title));return d};
