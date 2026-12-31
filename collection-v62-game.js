@@ -29,7 +29,7 @@ const v70Worlds=Array.isArray(v70Catalog?.worlds)?v70Catalog.worlds:[];
 const v70Tiers=new Set(['C','UC','N','R','S','SS','SSS','SR','SSR','UR','LR','SEC']);
 const v70DataValid=v70Worlds.length===4&&v70Cards.length===243&&v70Cards.every((c,i)=>c.id===v70Expected[i]&&c.no===258+i&&c.art===c.id+'.webp'&&Number.isInteger(c.w)&&c.w>=0&&c.w<=14&&v70Tiers.has(c.r)&&typeof c.name==='string'&&['character','item','scenery','city','heritage'].includes(c.category));
 const v70ArtValid=v70DataValid&&v70Manifest?.ready===true&&v70Expected.every(id=>v70Manifest.assets?.[id]==='/assets/v70/'+id+'.webp');
-const v70Preview=v63Active&&v70DataValid&&new URLSearchParams(location.search).get('v70preview')==='1'&&!v70ArtValid;
+const v70Preview=v63Active&&v70DataValid&&new URLSearchParams(location.search).get('v70preview')==='1';
 const v70Active=v63Active&&v70DataValid&&(v70ArtValid||v70Preview);
 const v70ImageLabels={character:'人物',item:'アイテム',scenery:'風景',city:'世界の都市',heritage:'世界遺産'};
 const v70PreviewPictures={};
